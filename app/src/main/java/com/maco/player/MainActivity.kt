@@ -19,10 +19,11 @@ import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+ private lateinit var usbAudio: UsbAudioEngine
+
  override fun onCreate(savedInstanceState: Bundle?) {
   super.onCreate(savedInstanceState)
-  val usbAudio = UsbAudioEngine(this)
-  lifecycleScope.launch { usbAudio.refresh() }
+  usbAudio = UsbAudioEngine(this)
   setContent {
    val state by usbAudio.state.collectAsState()
    MaterialTheme {
@@ -58,5 +59,10 @@ class MainActivity : ComponentActivity() {
     }
    }
   }
+ }
+
+ override fun onResume() {
+  super.onResume()
+  if (::usbAudio.isInitialized) lifecycleScope.launch { usbAudio.refresh() }
  }
 }
